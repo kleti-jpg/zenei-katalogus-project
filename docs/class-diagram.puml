@@ -1,0 +1,82 @@
+@startuml
+skinparam classAttributeIconSize 0
+
+package modell {
+  abstract class ZeneiKiadvany implements java.io.Serializable {
+    - eloado : String
+    - cim : String
+    - alapar : double
+    - kiadasEve : int
+    - id : int
+    + ZeneiKiadvany(eloado : String, cim : String, alapar : double, kiadasEve : int)
+    + getEloado() : String
+    + getCim() : String
+    + getAlapar() : double
+    + getKiadasEve() : int
+    + setId(id : int) : void
+    + getId() : int
+    + {abstract} gyujtoidaraberteke() : double
+    + toString() : String
+  }
+
+  class CdAlbum extends ZeneiKiadvany {
+    + CdAlbum(eloado : String, cim : String, alapar : double, kiadasEve : int)
+    + gyujtoidaraberteke() : double
+  }
+
+  class BakelitLemez extends ZeneiKiadvany {
+    + BakelitLemez(eloado : String, cim : String, alapar : double, kiadasEve : int)
+    + gyujtoidaraberteke() : double
+  }
+
+  class KiadvanyGyar {
+    - {static} kovetkezoId : int
+    + {static} letrehoz(tipus : String, eloado : String, cim : String, alapar : double, kiadasEve : int) : ZeneiKiadvany
+    + {static} frissitKovetkezoId(lemezek : List<ZeneiKiadvany>) : void
+  }
+}
+
+package szolgaltatas {
+  class KatalogusKezelo {
+    - lemezek : List<ZeneiKiadvany>
+    + KatalogusKezelo()
+    + hozzaad(lemez : ZeneiKiadvany) : void
+    + getLemezek() : List<ZeneiKiadvany>
+    + setLemezek(lemezek : List<ZeneiKiadvany>) : void
+    + rendezArszerint() : void
+  }
+}
+
+package mentes {
+  class FajlKezelo {
+    - {static} FAJLNEV : String
+    + {static} ment(lemezek : List<ZeneiKiadvany>) : void
+    + {static} betolt() : List<ZeneiKiadvany>
+  }
+}
+
+package kivetel {
+  class ErvenytelenKiadvanyException extends RuntimeException {
+    + ErvenytelenKiadvanyException(uzenet : String)
+  }
+}
+
+package felulet {
+  class Main {
+    + {static} main(args : String[]) : void
+  }
+}
+
+ZeneiKiadvany <|-- CdAlbum
+ZeneiKiadvany <|-- BakelitLemez
+KiadvanyGyar ..> ZeneiKiadvany : creates
+KiadvanyGyar ..> CdAlbum : creates
+KiadvanyGyar ..> BakelitLemez : creates
+KiadvanyGyar ..> ErvenytelenKiadvanyException : throws
+ZeneiKiadvany ..> ErvenytelenKiadvanyException : throws
+KatalogusKezelo "1" o-- "0..*" ZeneiKiadvany : manages
+Main ..> KatalogusKezelo : uses
+Main ..> KiadvanyGyar : uses
+Main ..> FajlKezelo : uses
+FajlKezelo ..> ZeneiKiadvany : serializes
+@enduml
